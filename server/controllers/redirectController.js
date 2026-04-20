@@ -14,7 +14,7 @@ const getOriginalUrl = async (req, res) => {
         await(urlModel.findOneAndUpdate({ shortCode: shortUrl }, { $inc: { clicks: 1 } }));
         
 
-        return res.json({ originalUrl: urlEntry.originalUrl });
+        return res.redirect(urlEntry.originalUrl);
     } 
     catch (error) {
         console.error(error);

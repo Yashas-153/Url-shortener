@@ -17,7 +17,7 @@ const createShortUrl = async (req, res) => {
         const id = await getNextSequence('url');
 
         const shortCode = urlShortenerService.shorten(originalUrl, { id });
-
+        console.log("Generated short code:", shortCode);
         await urlModel.create({
             originalUrl: originalUrl,
             shortCode,
@@ -26,13 +26,17 @@ const createShortUrl = async (req, res) => {
 
         const fullurl = `${process.env.PREFIX_URL}${shortCode}`;
         return res.json({
-            shortUrl: fullurl
+            success:true,
+            data:{
+                shortUrl: fullurl
+            }
         });
 
     }
     catch (error) {
         console.error(error);
         return res.status(500).json({
+            success: false,
             error: "Error creating short URL"
         });
     }
@@ -48,11 +52,17 @@ const getClickCount = async (req, res) => {
             return res.status(404).json({ error: "Short URL not found" });
         }
 
-        return res.json({ clickCount: urlEntry.clicks });
+        return res.json({ 
+            success: true,
+            data:{
+                clickCount: urlEntry.clicks 
+            }
+        });
     }
     catch (error) {
         console.error(error);
         return res.status(500).json({
+            success: false,
             error: "Error fetching click count"
         });
     }
@@ -69,11 +79,12 @@ const deleteShortUrl = async (req, res) => {
             return res.status(404).json({ error: "Short URL not found" });
         }
 
-        return res.json({ message: "Short URL deleted successfully" });
+        return res.json({ success: true, message: "Short URL deleted successfully" });
     }
     catch (error) {
         console.error(error);
         return res.status(500).json({
+            success: false,
             error: "Error deleting short URL"
         });
     }
